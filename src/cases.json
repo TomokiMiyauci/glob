@@ -1,0 +1,105 @@
+{
+  "structure": {
+    "a": {
+      "1": {
+        "1": {
+          "a11": null
+        }
+      }
+    },
+    "b": {},
+    "c": {
+      "1": {
+        "1": {
+          "1": {
+            "d_": null
+          }
+        }
+      },
+      "2": {
+        "1": {
+          "d_": null
+        }
+      },
+      "3": {
+        "1": {}
+      }
+    },
+    "d_": null
+  },
+  "cases": [
+    {
+      "name": "child directory",
+      "pattern": "file:/b",
+      "expected": [
+        { "type": "directory", "url": "file:/b" }
+      ]
+    },
+    {
+      "name": "nested file",
+      "pattern": "file:/d_",
+      "expected": [
+        { "type": "file", "url": "file:/d_" }
+      ]
+    },
+    {
+      "name": "deep nested file",
+      "pattern": "file:/a/1/1/a11",
+      "expected": [
+        { "type": "file", "url": "file:/a/1/1/a11" }
+      ]
+    },
+    {
+      "name": "nested with star pattern",
+      "pattern": "file:/c/*",
+      "expected": [
+        { "type": "directory", "url": "file:/c/1/" },
+        { "type": "directory", "url": "file:/c/2/" },
+        { "type": "directory", "url": "file:/c/3/" }
+      ]
+    },
+    {
+      "name": "deep star pattern",
+      "pattern": "file:/*",
+      "expected": [
+        { "type": "directory", "url": "file:/a/" },
+        { "type": "directory", "url": "file:/b/" },
+        { "type": "directory", "url": "file:/c/" },
+        { "type": "file", "url": "file:/d_" }
+      ]
+    },
+    {
+      "name": "child globstar pattern",
+      "pattern": "file:/a/**",
+      "expected": [
+        { "type": "directory", "url": "file:/a/" },
+        { "type": "directory", "url": "file:/a/1/" },
+        { "type": "directory", "url": "file:/a/1/1/" },
+        { "type": "file", "url": "file:/a/1/1/a11" }
+      ]
+    },
+    {
+      "name": "globstar with child",
+      "pattern": "file:/a/**/a11",
+      "expected": [
+        { "type": "file", "url": "file:/a/1/1/a11" }
+      ]
+    },
+    {
+      "name": "globstar with child 2",
+      "pattern": "file:/**/d_",
+      "expected": [
+        { "type": "file", "url": "file:/d_" },
+        { "type": "file", "url": "file:/c/1/1/1/d_" },
+        { "type": "file", "url": "file:/c/2/1/d_" }
+      ]
+    },
+    {
+      "name": "root",
+      "pattern": "file:/",
+      "expected": [
+        { "type": "directory", "url": "file:/" }
+      ]
+    }
+  ]
+}
