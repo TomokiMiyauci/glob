@@ -1,0 +1,10 @@
+{
+  "name": "@miyauci/glob",
+  "exports": {
+    ".": "./src/mod.ts"
+  },
+  "imports": {
+    "@std/expect": "jsr:@std/expect@^1.0.19",
+    "@std/path": "jsr:@std/path@^1.1.4"
+  }
+}
