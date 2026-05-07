@@ -1,5 +1,6 @@
 import { BasicMatcher } from "./matcher.ts";
 import type { Matcher } from "./type.ts";
+import { hasItem } from "./util.ts";
 
 export type EntryType = "file" | "directory";
 
@@ -59,7 +60,7 @@ export class Glob {
       url: currentRoot,
     };
 
-    if (dynamicSegments.length > 0) {
+    if (hasItem(dynamicSegments)) {
       if (rootEntry.type !== "directory") return;
       yield* this.processSegments([rootEntry], dynamicSegments);
     } else {
@@ -69,25 +70,24 @@ export class Glob {
 
   private async *processSegments(
     matches: WalkEntry[],
-    segments: string[],
+    segments: [string, ...string[]],
   ): AsyncIterable<WalkEntry> {
-    if (segments.length === 0) {
-      for (const match of matches) {
-        yield match;
-      }
-      return;
-    }
-
-    const [currentSegment, ...remainingSegments] = segments;
+    const [segment, ...restSegments] = segments;
     const nextMatches = new Map<string, WalkEntry>();
 
     for (const match of matches) {
-      for await (const next of this.walkEntry(match, currentSegment)) {
+      for await (const next of this.walkEntry(match, segment)) {
         nextMatches.set(next.url.href, next);
       }
     }
 
-    yield* this.processSegments([...nextMatches.values()], remainingSegments);
+    const iter = nextMatches.values();
+
+    if (hasItem(restSegments)) {
+      yield* this.processSegments(iter.toArray(), restSegments);
+    } else {
+      yield* iter;
+    }
   }
 
   private async *walkEntry(
