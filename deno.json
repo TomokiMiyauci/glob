@@ -5,7 +5,8 @@
   },
   "imports": {
     "@std/expect": "jsr:@std/expect@^1.0.19",
-    "@std/path": "jsr:@std/path@^1.1.4"
+    "@std/path": "jsr:@std/path@^1.1.4",
+    "@std/testing": "jsr:@std/testing@^1.0.18"
   },
   "compilerOptions": {
     "noUncheckedIndexedAccess": true

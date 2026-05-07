@@ -1,6 +1,6 @@
 import { BasicMatcher } from "./matcher.ts";
 import type { Matcher } from "./type.ts";
-import { hasItem } from "./util.ts";
+import { extract, hasItem } from "./util.ts";
 
 export type EntryType = "file" | "directory";
 
@@ -36,33 +36,16 @@ export class Glob {
   }
 
   async *walk(source: URL): AsyncIterable<WalkEntry> {
-    const segments = parseSegments(source);
+    const isGlob = this.#matcher.isGlob.bind(this.#matcher);
+    const parsed = extract(source, isGlob);
 
-    const firstGlobIndex = segments.findIndex((segment) =>
-      this.#matcher.isGlob(segment)
-    );
-    const fixedCount = firstGlobIndex === -1 ? segments.length : firstGlobIndex;
+    const type = await this.fs.stat(parsed.base);
 
-    const fixedSegments = segments.slice(0, fixedCount);
-    const dynamicSegments = segments.slice(fixedCount);
+    const rootEntry = { type, url: parsed.base } satisfies WalkEntry;
 
-    const currentRoot = fixedSegments.reduce((base, seg, i) => {
-      const isLast = i === fixedSegments.length - 1;
-      const suffix = (!isLast || dynamicSegments.length > 0) ? "/" : "";
-
-      return new URL(encodeURIComponent(seg) + suffix, base);
-    }, new URL("/", source));
-
-    const type = await this.fs.stat(currentRoot);
-
-    const rootEntry: WalkEntry = {
-      type,
-      url: currentRoot,
-    };
-
-    if (hasItem(dynamicSegments)) {
+    if (hasItem(parsed.segments)) {
       if (rootEntry.type !== "directory") return;
-      yield* this.processSegments([rootEntry], dynamicSegments);
+      yield* this.processSegments([rootEntry], parsed.segments);
     } else {
       yield rootEntry;
     }
@@ -139,19 +122,15 @@ export class Glob {
   }
 }
 
-export function parseSegments(url: URL): string[] {
-  const segments = url.pathname.split("/").filter(Boolean);
-
-  return segments;
-}
-
 function createWalkEntry(baseUrl: URL, source: Entry): WalkEntry {
+  const segments = [
+    baseUrl.pathname === "/" ? "" : baseUrl.pathname,
+    encodeURIComponent(source.name),
+  ];
+  const pathname = segments.join("/");
+
   return {
     type: source.type,
-    url: new URL(
-      encodeURIComponent(source.name) +
-        (source.type === "directory" ? "/" : ""),
-      baseUrl,
-    ),
+    url: new URL(pathname, baseUrl),
   };
 }
