@@ -13,26 +13,53 @@ export interface Entry {
   type: EntryType;
 }
 
+/**
+ * Walk entry for {@link Glob.walk}.
+ */
 export interface WalkEntry {
   type: EntryType;
+
+  /**
+   * Source URL.
+   */
   url: URL;
 }
 
 export interface FileSystem {
+  /**
+   * Resolves to a {@linkcode EntryType} for the specified {@linkcode url}.
+   */
   stat(url: URL): Promise<EntryType>;
+
+  /**
+   * Reads the child given by {@linkcode url} and returns an async iterable of {@linkcode Entry}.
+   */
   readDir(url: URL): AsyncIterable<Entry>;
 }
 
 export type Order = "depth" | "width";
 
+/**
+ * Options for {@linkcode Glob}.
+ */
 export interface GlobOptions {
   order?: Order;
+
+  /**
+   * Custom glob matcher.
+   *
+   * @default {@linkcode BasicMatcher}
+   */
   matcher?: Matcher;
 }
 
 export class Glob {
   #matcher: Matcher;
-  constructor(private fs: FileSystem, options: GlobOptions = {}) {
+
+  constructor(
+    private fs: Readonly<FileSystem>,
+    options: Readonly<GlobOptions> = {},
+  ) {
     this.#matcher = options.matcher ?? new BasicMatcher();
   }
 
