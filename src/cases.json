@@ -72,7 +72,7 @@
       "name": "child globstar pattern",
       "pattern": "file:/a/**",
       "expected": [
-        { "type": "directory", "url": "file:/a" },
+        { "type": "directory", "url": "file:/a/" },
         { "type": "directory", "url": "file:/a/1" },
         { "type": "directory", "url": "file:/a/1/1" },
         { "type": "file", "url": "file:/a/1/1/a11" }

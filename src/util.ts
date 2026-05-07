@@ -13,7 +13,7 @@ export function extract(
 ): ExtractResult {
   const segments = url.pathname.split("/");
   const [dynamicSegments, fixedSegments] = span(segments, isGlob);
-  const seg = fixedSegments.join("/") || "/";
+  const seg = fixedSegments.join("/") + (dynamicSegments.length ? "/" : "");
 
   const base = new URL(seg, url);
 

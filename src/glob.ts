@@ -1,6 +1,7 @@
 import { BasicMatcher } from "./matcher.ts";
 import type { Matcher } from "./type.ts";
 import { extract, hasItem } from "./util.ts";
+import { join } from "@std/path";
 
 export type EntryType = "file" | "directory";
 
@@ -123,11 +124,7 @@ export class Glob {
 }
 
 function createWalkEntry(baseUrl: URL, source: Entry): WalkEntry {
-  const segments = [
-    baseUrl.pathname === "/" ? "" : baseUrl.pathname,
-    encodeURIComponent(source.name),
-  ];
-  const pathname = segments.join("/");
+  const pathname = join(baseUrl.pathname, encodeURIComponent(source.name));
 
   return {
     type: source.type,

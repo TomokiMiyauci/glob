@@ -17,14 +17,14 @@
     {
       "input": "file:/*",
       "output": {
-        "base": "file:",
+        "base": "file:/",
         "segments": ["*"]
       }
     },
     {
       "input": "file:/*/test",
       "output": {
-        "base": "file:",
+        "base": "file:/",
         "segments": ["*", "test"]
       }
     },
@@ -38,14 +38,14 @@
     {
       "input": "file:/path/to/**",
       "output": {
-        "base": "file:/path/to",
+        "base": "file:/path/to/",
         "segments": ["**"]
       }
     },
     {
       "input": "file:/path/to/**/*/test.txt",
       "output": {
-        "base": "file:/path/to",
+        "base": "file:/path/to/",
         "segments": ["**", "*", "test.txt"]
       }
     }
