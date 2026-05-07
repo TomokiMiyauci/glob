@@ -53,6 +53,19 @@ export interface GlobOptions {
   matcher?: Matcher;
 }
 
+/**
+ * @example Basic usage
+ *
+ * ```ts
+ * declare const fs: FileSystem;
+ * const glob = new Glob(fs);
+ * const source = new URL("file:///path/to/**\/*.txt");
+ * const iter = glob.walk(source);
+ *
+ * for await(const entry of iter) {
+ * }
+ * ```
+ */
 export class Glob {
   #matcher: Matcher;
 
