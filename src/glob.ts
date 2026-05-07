@@ -1,4 +1,5 @@
-import { globToRegExp, isGlob } from "@std/path";
+import { BasicMatcher } from "./matcher.ts";
+import type { Matcher } from "./type.ts";
 
 export type EntryType = "file" | "directory";
 
@@ -15,27 +16,30 @@ export interface WalkEntry {
   url: URL;
 }
 
-interface InternalEntry extends WalkEntry {
-  name: string;
-}
-
 export interface FileSystem {
   stat(url: URL): Promise<EntryType>;
   readDir(url: URL): AsyncIterable<Entry>;
 }
 
+export type Order = "depth" | "width";
+
 export interface GlobOptions {
-  globstar?: boolean;
-  caseInsensitive?: boolean;
+  order?: Order;
+  matcher?: Matcher;
 }
 
 export class Glob {
-  constructor(private fs: FileSystem, private options: GlobOptions = {}) {}
+  #matcher: Matcher;
+  constructor(private fs: FileSystem, options: GlobOptions = {}) {
+    this.#matcher = options.matcher ?? new BasicMatcher();
+  }
 
   async *walk(source: URL): AsyncIterable<WalkEntry> {
-    const segments = source.pathname.split("/").filter(Boolean);
+    const segments = parseSegments(source);
 
-    const firstGlobIndex = segments.findIndex(isGlob);
+    const firstGlobIndex = segments.findIndex((segment) =>
+      this.#matcher.isGlob(segment)
+    );
     const fixedCount = firstGlobIndex === -1 ? segments.length : firstGlobIndex;
 
     const fixedSegments = segments.slice(0, fixedCount);
@@ -50,42 +54,35 @@ export class Glob {
 
     const type = await this.fs.stat(currentRoot);
 
-    const rootEntry: InternalEntry = {
+    const rootEntry: WalkEntry = {
       type,
       url: currentRoot,
-      name: fixedSegments[fixedSegments.length - 1] ?? "",
     };
 
     if (dynamicSegments.length > 0) {
       if (rootEntry.type !== "directory") return;
       yield* this.processSegments([rootEntry], dynamicSegments);
     } else {
-      yield { type: rootEntry.type, url: rootEntry.url };
+      yield rootEntry;
     }
   }
 
   private async *processSegments(
-    matches: InternalEntry[],
+    matches: WalkEntry[],
     segments: string[],
   ): AsyncIterable<WalkEntry> {
     if (segments.length === 0) {
       for (const match of matches) {
-        yield {
-          type: match.type,
-          url: match.url,
-        };
+        yield match;
       }
       return;
     }
 
-    const [currentSegment, ...remainingSegments] = segments as [
-      string,
-      ...string[],
-    ];
-    const nextMatches = new Map<string, InternalEntry>();
+    const [currentSegment, ...remainingSegments] = segments;
+    const nextMatches = new Map<string, WalkEntry>();
 
     for (const match of matches) {
-      for await (const next of this.advanceMatch(match, currentSegment)) {
+      for await (const next of this.walkEntry(match, currentSegment)) {
         nextMatches.set(next.url.href, next);
       }
     }
@@ -93,55 +90,63 @@ export class Glob {
     yield* this.processSegments([...nextMatches.values()], remainingSegments);
   }
 
-  private async *advanceMatch(
-    current: InternalEntry,
+  private async *walkEntry(
+    entry: WalkEntry,
     segment: string,
-  ): AsyncIterable<InternalEntry> {
-    if (current.type !== "directory") return;
+  ): AsyncIterable<WalkEntry> {
+    if (entry.type !== "directory") return;
 
-    if (segment === "**") {
-      yield current;
+    const mode = this.#matcher.parse(segment);
 
-      for await (const sub of this.walkEntry(current.url)) {
-        yield sub;
+    switch (mode) {
+      case "deep": {
+        yield entry;
+
+        for await (const walkEntry of this.walkUrl(entry.url)) {
+          yield walkEntry;
+        }
+        break;
       }
-    } else {
-      const re = globToRegExp(segment, {
-        globstar: this.options.globstar,
-        caseInsensitive: this.options.caseInsensitive,
-      });
+      case "flat": {
+        for await (const childEntry of this.fs.readDir(entry.url)) {
+          const result = this.#matcher.match(childEntry.name, segment);
 
-      for await (const sub of this.fs.readDir(current.url)) {
-        if (re.test(sub.name)) {
-          yield createEntry(current.url, sub);
+          if (result) {
+            yield createWalkEntry(entry.url, childEntry);
+          }
         }
       }
     }
   }
 
-  private async *walkEntry(url: URL): AsyncIterable<InternalEntry> {
+  private async *walkUrl(url: URL): AsyncIterable<WalkEntry> {
     const iter = this.fs.readDir(url);
 
-    for await (const sub of iter) {
-      const entry = createEntry(url, sub);
+    for await (const entry of iter) {
+      const walkEntry = createWalkEntry(url, entry);
 
-      yield entry;
+      yield walkEntry;
 
-      switch (sub.type) {
+      switch (walkEntry.type) {
         case "file": {
           continue;
         }
         case "directory": {
-          yield* this.walkEntry(entry.url);
+          yield* this.walkUrl(walkEntry.url);
         }
       }
     }
   }
 }
 
-function createEntry(baseUrl: URL, source: Entry): InternalEntry {
+export function parseSegments(url: URL): string[] {
+  const segments = url.pathname.split("/").filter(Boolean);
+
+  return segments;
+}
+
+function createWalkEntry(baseUrl: URL, source: Entry): WalkEntry {
   return {
-    name: source.name,
     type: source.type,
     url: new URL(
       encodeURIComponent(source.name) +
