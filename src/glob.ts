@@ -1,16 +1,13 @@
 import { BasicMatcher } from "./matcher.ts";
 import type { Matcher } from "./type.ts";
 import { extract, hasItem } from "./util.ts";
-import { join } from "@std/path";
 
 export type EntryType = "file" | "directory";
 
-export interface Entry {
+export interface Entry extends WalkEntry {
   /** The file name of the entry. It is just the entity name and does not
    * include the full path. */
   name: string;
-
-  type: EntryType;
 }
 
 /**
@@ -136,7 +133,7 @@ export class Glob {
           const result = this.#matcher.match(childEntry.name, segment);
 
           if (result) {
-            yield createWalkEntry(entry.url, childEntry);
+            yield createWalkEntry(childEntry);
           }
         }
       }
@@ -147,7 +144,7 @@ export class Glob {
     const iter = this.fs.readDir(url);
 
     for await (const entry of iter) {
-      const walkEntry = createWalkEntry(url, entry);
+      const walkEntry = createWalkEntry(entry);
 
       yield walkEntry;
 
@@ -163,11 +160,9 @@ export class Glob {
   }
 }
 
-function createWalkEntry(baseUrl: URL, source: Entry): WalkEntry {
-  const pathname = join(baseUrl.pathname, encodeURIComponent(source.name));
-
+function createWalkEntry(source: Entry): WalkEntry {
   return {
     type: source.type,
-    url: new URL(pathname, baseUrl),
+    url: source.url,
   };
 }

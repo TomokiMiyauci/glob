@@ -26,7 +26,16 @@ export class MemoryFileSystem implements FileSystem {
     }
 
     for (const child of node.children) {
-      yield { name: child.name, type: child.type };
+      const childPath = child.type === "directory"
+        ? child.name + "/"
+        : child.name;
+      const pathname = url.pathname + childPath;
+
+      yield {
+        name: child.name,
+        type: child.type,
+        url: new URL(pathname, url),
+      };
     }
   }
 
