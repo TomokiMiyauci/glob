@@ -6,7 +6,7 @@ export interface MatcherOptions {
   caseInsensitive?: boolean;
 }
 
-export class BasicMatcher implements Matcher {
+export class BashMatcher implements Matcher {
   constructor(private options?: MatcherOptions) {}
   isGlob(value: string): boolean {
     return isGlob(value);

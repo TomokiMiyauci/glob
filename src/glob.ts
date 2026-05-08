@@ -1,4 +1,4 @@
-import { BasicMatcher } from "./matcher.ts";
+import { BashMatcher } from "./matcher.ts";
 import type { Entry, FileSystem, Matcher, WalkEntry } from "./type.ts";
 import { extract, hasItem } from "./util.ts";
 
@@ -13,7 +13,7 @@ export interface GlobOptions {
   /**
    * Custom glob matcher.
    *
-   * @default {@linkcode BasicMatcher}
+   * @default {@linkcode BashMatcher}
    */
   matcher?: Matcher;
 }
@@ -38,7 +38,7 @@ export class Glob {
     private fs: Readonly<FileSystem>,
     options: Readonly<GlobOptions> = {},
   ) {
-    this.#matcher = options.matcher ?? new BasicMatcher();
+    this.#matcher = options.matcher ?? new BashMatcher();
   }
 
   async *walk(source: URL): AsyncIterable<WalkEntry> {
