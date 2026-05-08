@@ -8,7 +8,7 @@ export interface FileSystem {
   /**
    * Resolves to a {@linkcode EntryType} for the specified {@linkcode url}.
    */
-  stat(url: URL): Promise<EntryType>;
+  stat(url: URL): Promise<EntryType | null>;
 
   /**
    * Reads the child given by {@linkcode url} and returns an async iterable of {@linkcode Entry}.

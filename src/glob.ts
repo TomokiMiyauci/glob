@@ -47,6 +47,8 @@ export class Glob {
 
     const type = await this.fs.stat(parsed.base);
 
+    if (!type) return;
+
     const rootEntry = { type, url: parsed.base } satisfies WalkEntry;
 
     if (hasItem(parsed.segments)) {
