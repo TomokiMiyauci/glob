@@ -1,7 +1,8 @@
 {
   "name": "@miyauci/glob",
   "exports": {
-    ".": "./src/mod.ts"
+    ".": "./src/mod.ts",
+    "./deno": "./src/file_systems/deno/mod.ts"
   },
   "imports": {
     "@std/expect": "jsr:@std/expect@^1.0.19",
