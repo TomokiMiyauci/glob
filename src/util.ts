@@ -11,9 +11,10 @@ export function extract(
   url: URL,
   isGlob: (segment: string) => boolean,
 ): ExtractResult {
-  const segments = url.pathname.split("/");
+  const segments = url.href.replace(url.protocol, "").split("/");
   const [dynamicSegments, fixedSegments] = span(segments, isGlob);
-  const seg = fixedSegments.join("/") + (dynamicSegments.length ? "/" : "");
+  const seg = fixedSegments.join("/") +
+    (dynamicSegments.length ? "/" : "");
 
   const base = new URL(seg, url);
 
