@@ -1,4 +1,4 @@
-import type { Entry, EntryType, FileSystem } from "../src/glob.ts";
+import type { Entry, EntryType, FileSystem } from "../src/type.ts";
 import { lookupNode, type Node } from "./node.ts";
 
 export class MemoryFileSystem implements FileSystem {

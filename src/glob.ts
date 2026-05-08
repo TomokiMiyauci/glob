@@ -1,38 +1,6 @@
 import { BasicMatcher } from "./matcher.ts";
-import type { Matcher } from "./type.ts";
+import type { Entry, FileSystem, Matcher, WalkEntry } from "./type.ts";
 import { extract, hasItem } from "./util.ts";
-
-export type EntryType = "file" | "directory";
-
-export interface Entry extends WalkEntry {
-  /** The file name of the entry. It is just the entity name and does not
-   * include the full path. */
-  name: string;
-}
-
-/**
- * Walk entry for {@link Glob.walk}.
- */
-export interface WalkEntry {
-  type: EntryType;
-
-  /**
-   * Source URL.
-   */
-  url: URL;
-}
-
-export interface FileSystem {
-  /**
-   * Resolves to a {@linkcode EntryType} for the specified {@linkcode url}.
-   */
-  stat(url: URL): Promise<EntryType>;
-
-  /**
-   * Reads the child given by {@linkcode url} and returns an async iterable of {@linkcode Entry}.
-   */
-  readDir(url: URL): AsyncIterable<Entry>;
-}
 
 export type Order = "depth" | "width";
 
