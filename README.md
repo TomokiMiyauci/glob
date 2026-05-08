@@ -24,9 +24,9 @@ deno add jsr:@miyauci/glob
 
 ```ts
 import { Glob } from "@miyauci/glob";
-import { DenoFs } from "@miyauci/glob/deno";
+import { DenoFileSystem } from "@miyauci/glob/deno";
 
-const fs = new DenoFs();
+const fs = new DenoFileSystem();
 const glob = new Glob(fs);
 const source = new URL("file:///path/to/**/\/*.txt");
 const iter = glob.walk(source);
