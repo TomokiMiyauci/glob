@@ -1,6 +1,6 @@
 # glob
 
-Universal glob utility.
+Universal globbing utility.
 
 This project provides a simple glob solution that runs on any runtime and relies
 solely on web standards APIs.
