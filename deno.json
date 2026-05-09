@@ -9,6 +9,9 @@
     "@std/path": "jsr:@std/path@^1.1.4",
     "@std/testing": "jsr:@std/testing@^1.0.18"
   },
+  "tasks": {
+    "lint": "deno lint"
+  },
   "compilerOptions": {
     "noUncheckedIndexedAccess": true
   }
