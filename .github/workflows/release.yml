@@ -62,4 +62,4 @@ jobs:
       - uses: denoland/setup-deno@v2
 
       - name: publish
-        run: deno publish --set-version ${{ needs.release.outputs.new_release_version }}
+        run: deno publish --set-version ${{ needs.release.outputs.new_version }}
